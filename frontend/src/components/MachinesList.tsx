@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import axios, { AxiosInstance } from 'axios';
+import axios from 'axios';
 import toast from 'react-hot-toast';
-import { MachinesListProps } from '../types';
+import type { AxiosInstance } from 'axios';
+import type { MachinesListProps } from '../types';
 
 const MachinesList: React.FC<MachinesListProps> = ({ 
     machines, 
@@ -26,9 +27,10 @@ const MachinesList: React.FC<MachinesListProps> = ({
             toast.success('Machine supprimée');
             onRefresh();
             if (selectedMachine?.id === machineId) {
-                onSelectMachine({} as any); // Reset selection
+                onSelectMachine(null);
             }
-        } catch (error) {
+        } catch (error: unknown) {
+            console.error('Erreur suppression machine:', error);
             toast.error('Erreur suppression');
         } finally {
             setDeleting(null);

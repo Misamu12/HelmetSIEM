@@ -113,7 +113,7 @@ export interface LayoutProps {
 export interface MachinesListProps {
     machines: Machine[];
     selectedMachine: Machine | null;
-    onSelectMachine: (machine: Machine) => void;
+    onSelectMachine: (machine: Machine | null) => void;
     token: string;
     onRefresh: () => void;
 }

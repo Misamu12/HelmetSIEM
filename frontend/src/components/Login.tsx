@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import axios, { isAxiosError } from 'axios';
 import toast from 'react-hot-toast';
-import { LoginProps, LoginResponse } from '../types';
+import type { LoginProps, LoginResponse } from '../types';
 
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
     const [username, setUsername] = useState<string>('');
@@ -20,8 +20,11 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             
             onLogin(response.data.token, response.data.user);
             toast.success('Connexion réussie');
-        } catch (error: any) {
-            toast.error(error.response?.data?.error || 'Erreur de connexion');
+        } catch (error: unknown) {
+            const message = isAxiosError<{ error?: string }>(error)
+                ? (error.response?.data?.error || 'Erreur de connexion')
+                : 'Erreur de connexion';
+            toast.error(message);
         } finally {
             setLoading(false);
         }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LayoutProps } from '../types';
+import type { LayoutProps } from '../types/index';
 
 const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
     const navigate = useNavigate();

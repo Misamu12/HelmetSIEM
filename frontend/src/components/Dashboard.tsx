@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import axios, { AxiosInstance } from 'axios';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import axios from 'axios';
 import { Socket, io } from 'socket.io-client';
-import MachinesList from './MachinesList';
-import AddMachine from './AddMachine';
-import MetricsChart from './MetricsChart';
-import AlertsList from './AlertsList';
-import { Machine, Metrics, DashboardProps } from '../types';
+import MachinesList from '../components/MachinesList';
+import AddMachine from '../components/AddMachine';
+import MetricsChart from '../components/MetricsChart';
+import AlertsList from '../components/AlertsList';
+import type { AxiosInstance } from 'axios';
+import type { Machine, Metrics, DashboardProps, WebSocketMetrics } from '../types';
 
 type TabType = 'machines' | 'alerts' | 'add' | 'charts';
 
@@ -14,37 +15,12 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
     const [selectedMachine, setSelectedMachine] = useState<Machine | null>(null);
     const [metrics, setMetrics] = useState<Metrics[]>([]);
     const [activeTab, setActiveTab] = useState<TabType>('machines');
-    const [socket, setSocket] = useState<Socket | null>(null);
-
-    const api: AxiosInstance = axios.create({
+    const api: AxiosInstance = useMemo(() => axios.create({
         baseURL: 'http://localhost:5000/api',
         headers: { Authorization: `Bearer ${token}` }
-    });
+    }), [token]);
 
-    useEffect(() => {
-        loadMachines();
-        
-        const newSocket: Socket = io('http://localhost:5000');
-        setSocket(newSocket);
-        
-        newSocket.on('new_metrics', (data: any) => {
-            if (selectedMachine && data.machine_id === selectedMachine.id) {
-                loadMetrics(selectedMachine.id);
-            }
-        });
-        
-        return () => {
-            newSocket.close();
-        };
-    }, []);
-
-    useEffect(() => {
-        if (selectedMachine) {
-            loadMetrics(selectedMachine.id);
-        }
-    }, [selectedMachine]);
-
-    const loadMachines = async (): Promise<void> => {
+    const loadMachines = useCallback(async (): Promise<void> => {
         try {
             const response = await api.get<Machine[]>('/machines');
             setMachines(response.data);
@@ -54,20 +30,48 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
         } catch (error) {
             console.error('Erreur chargement machines:', error);
         }
-    };
+    }, [api, selectedMachine]);
 
-    const loadMetrics = async (machineId: number): Promise<void> => {
+    const loadMetrics = useCallback(async (machineId: number): Promise<void> => {
         try {
             const response = await api.get<Metrics[]>(`/metrics/${machineId}?limit=30`);
             setMetrics(response.data);
         } catch (error) {
             console.error('Erreur chargement métriques:', error);
         }
-    };
+    }, [api]);
 
-    const handleMachineSelect = (machine: Machine): void => {
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            void loadMachines();
+        }, 0);
+
+        const newSocket: Socket = io('http://localhost:5000');
+
+        newSocket.on('new_metrics', (data: WebSocketMetrics) => {
+            if (selectedMachine && data.machine_id === selectedMachine.id) {
+                loadMetrics(selectedMachine.id);
+            }
+        });
+
+        return () => {
+            clearTimeout(timeout);
+            newSocket.close();
+        };
+    }, [loadMachines, loadMetrics, selectedMachine]);
+
+    useEffect(() => {
+        if (selectedMachine) {
+            const timeout = setTimeout(() => {
+                void loadMetrics(selectedMachine.id);
+            }, 0);
+            return () => clearTimeout(timeout);
+        }
+    }, [loadMetrics, selectedMachine]);
+
+    const handleMachineSelect = (machine: Machine | null): void => {
         setSelectedMachine(machine);
-        setActiveTab('charts');
+        setActiveTab(machine ? 'charts' : 'machines');
     };
 
     const handleMachineAdded = (): void => {

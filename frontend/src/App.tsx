@@ -1,23 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import Login from './components/Login';
 import Dashboard from './components/Dashboard';
 import Layout from './components/Layout';
-import { User } from './types';
+import type { User } from './types';
 
 const App: React.FC = () => {
     const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
-    const [user, setUser] = useState<User | null>(null);
-
-    useEffect(() => {
-        if (token) {
-            const userData = localStorage.getItem('user');
-            if (userData) {
-                setUser(JSON.parse(userData));
-            }
-        }
-    }, [token]);
+    const [user, setUser] = useState<User | null>(() => {
+        const userData = localStorage.getItem('user');
+        return userData ? JSON.parse(userData) as User : null;
+    });
 
     const handleLogin = (newToken: string, userData: User): void => {
         localStorage.setItem('token', newToken);

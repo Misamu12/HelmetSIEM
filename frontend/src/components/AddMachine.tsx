@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import axios, { AxiosInstance } from 'axios';
+import axios, { isAxiosError } from 'axios';
 import toast from 'react-hot-toast';
-import { AddMachineProps, MachineFormData } from '../types';
+import type { AxiosInstance } from 'axios';
+import type { AddMachineProps, MachineFormData } from '../types';
 
 const AddMachine: React.FC<AddMachineProps> = ({ token, onMachineAdded }) => {
     const [formData, setFormData] = useState<MachineFormData>({
@@ -35,8 +36,11 @@ const AddMachine: React.FC<AddMachineProps> = ({ token, onMachineAdded }) => {
                 use_agent: false
             });
             onMachineAdded();
-        } catch (error: any) {
-            toast.error(error.response?.data?.error || 'Erreur ajout machine');
+        } catch (error: unknown) {
+            const message = isAxiosError<{ error?: string }>(error)
+                ? (error.response?.data?.error || 'Erreur ajout machine')
+                : 'Erreur ajout machine';
+            toast.error(message);
         } finally {
             setLoading(false);
         }
