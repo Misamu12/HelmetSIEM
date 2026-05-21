@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: monitoring-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: monitoring
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - monitoring-network
+
+  backend:
+    build: ./backend
+    container_name: monitoring-backend
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: monitoring
+      JWT_SECRET: super_secret_key_change_me
+    ports:
+      - "5000:5000"
+      - "6000:6000"
+    depends_on:
+      - mysql
+    networks:
+      - monitoring-network
+
+  frontend:
+    build: ./frontend
+    container_name: monitoring-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - monitoring-network
+
+networks:
+  monitoring-network:
+    driver: bridge
+
+volumes:
+  mysql_data:

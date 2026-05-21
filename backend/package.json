@@ -1,0 +1,30 @@
+{
+  "name": "helmetsiem",
+  "version": "1.0.0",
+  "description": "Conception d'un SIEM du style nagios , mais juste avec ce :  un logiciel de supervision d’un S.I Objectifs du système : 1. Surveiller CPU, RAM, disque 2. ⁠Vérifier les services (Web, SSH, BDD) 3. ⁠Générer des alertes   Utiliser des agents existants ou créer vos propres agents(facultatif)  Architecture donnée au tableau lors de la séance passée",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Misamu12/HelmetSIEM.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Misamu12/HelmetSIEM/issues"
+  },
+  "homepage": "https://github.com/Misamu12/HelmetSIEM#readme",
+  "dependencies": {
+    "axios": "^1.16.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mysql2": "^3.22.3",
+    "node-cron": "^4.2.1",
+    "socket.io": "^4.8.3",
+    "ssh2": "^1.17.0"
+  }
+}

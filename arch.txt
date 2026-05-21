@@ -1,0 +1,40 @@
+monitoring-supervision/
+├── backend/
+│   ├── src/
+│   │   ├── checks/
+│   │   │   ├── cpu.js
+│   │   │   ├── ram.js
+│   │   │   ├── disk.js
+│   │   │   ├── ssh.js
+│   │   │   ├── web.js
+│   │   │   └── dbCheck.js
+│   │   ├── alerts/
+│   │   │   └── alertManager.js
+│   │   ├── scheduler/
+│   │   │   └── index.js
+│   │   ├── api/
+│   │   │   └── routes.js
+│   │   ├── database/
+│   │   │   └── db.js
+│   │   ├── middleware/
+│   │   │   └── auth.js
+│   │   └── app.js
+│   ├── .env
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Login.js
+│   │   │   ├── Dashboard.js
+│   │   │   ├── MachinesList.js
+│   │   │   ├── AddMachine.js
+│   │   │   ├── MetricsChart.js
+│   │   │   ├── AlertsList.js
+│   │   │   └── Layout.js
+│   │   ├── App.js
+│   │   └── index.js
+│   └── package.json
+├── agent-python/
+│   ├── agent.py
+│   └── requirements.txt
+└── docker-compose.yml
