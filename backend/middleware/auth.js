@@ -1,4 +1,4 @@
-const jwt = require('jsonwebtoken');
+const { verifyToken } = require('../utils/auth');
 
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
@@ -8,13 +8,12 @@ const authenticateToken = (req, res, next) => {
         return res.status(401).json({ error: 'Accès non autorisé' });
     }
 
-    jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
-        if (err) {
-            return res.status(403).json({ error: 'Token invalide' });
-        }
-        req.user = user;
+    try {
+        req.user = verifyToken(token, process.env.JWT_SECRET);
         next();
-    });
+    } catch (error) {
+        return res.status(403).json({ error: 'Token invalide' });
+    }
 };
 
 const isAdmin = (req, res, next) => {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios, { isAxiosError } from 'axios';
 import toast from 'react-hot-toast';
+import { ActivityIcon, ShieldIcon } from './Icons';
 import type { LoginProps, LoginResponse } from '../types';
 
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
@@ -8,16 +9,16 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     const [password, setPassword] = useState<string>('');
     const [loading, setLoading] = useState<boolean>(false);
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
-        e.preventDefault();
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
+        event.preventDefault();
         setLoading(true);
-        
+
         try {
             const response = await axios.post<LoginResponse>('http://localhost:5000/api/auth/login', {
                 username,
                 password
             });
-            
+
             onLogin(response.data.token, response.data.user);
             toast.success('Connexion réussie');
         } catch (error: unknown) {
@@ -31,82 +32,40 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     };
 
     return (
-        <div style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: '100vh',
-            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
-        }}>
-            <div style={{
-                background: 'white',
-                padding: '40px',
-                borderRadius: '10px',
-                boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
-                width: '100%',
-                maxWidth: '400px'
-            }}>
-                <h1 style={{ textAlign: 'center', marginBottom: '30px', color: '#333' }}>
-                    📡 Supervision SIEM
-                </h1>
-                <form onSubmit={handleSubmit}>
-                    <div style={{ marginBottom: '20px' }}>
-                        <label style={{ display: 'block', marginBottom: '5px', color: '#666' }}>
-                            Nom d'utilisateur
-                        </label>
-                        <input
-                            type="text"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            style={{
-                                width: '100%',
-                                padding: '10px',
-                                border: '1px solid #ddd',
-                                borderRadius: '5px',
-                                fontSize: '16px'
-                            }}
-                            required
-                        />
+        <div className="login-shell">
+            <div className="login-shell__panel">
+                <div className="login-shell__hero">
+                    <div className="app-brand__mark">
+                        <ShieldIcon className="app-icon" />
                     </div>
-                    <div style={{ marginBottom: '20px' }}>
-                        <label style={{ display: 'block', marginBottom: '5px', color: '#666' }}>
-                            Mot de passe
-                        </label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            style={{
-                                width: '100%',
-                                padding: '10px',
-                                border: '1px solid #ddd',
-                                borderRadius: '5px',
-                                fontSize: '16px'
-                            }}
-                            required
-                        />
+                    <p className="app-eyebrow">Security Operations Platform</p>
+                    <h1 className="login-title">HelmetSIEM</h1>
+                    <p className="login-subtitle">
+                        Supervision temps réel, visibilité des actifs et gestion des alertes dans une console inspirée des dashboards SOC.
+                    </p>
+
+                    <div className="login-feature">
+                        <ActivityIcon className="app-icon" />
+                        <span>Monitoring CPU, RAM, disque et incidents</span>
                     </div>
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        style={{
-                            width: '100%',
-                            padding: '12px',
-                            background: '#667eea',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '5px',
-                            fontSize: '16px',
-                            cursor: 'pointer',
-                            opacity: loading ? 0.7 : 1
-                        }}
-                    >
-                        {loading ? 'Connexion...' : 'Se connecter'}
+                    <div className="login-credentials">Compte de démo: admin / admin123</div>
+                </div>
+
+                <form onSubmit={handleSubmit} className="login-form">
+                    <h2>Connexion opérateur</h2>
+                    <label className="form-field">
+                        <span>Nom d'utilisateur</span>
+                        <input type="text" value={username} onChange={(event) => setUsername(event.target.value)} required />
+                    </label>
+                    <label className="form-field">
+                        <span>Mot de passe</span>
+                        <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+                    </label>
+                    <button type="submit" disabled={loading} className="primary-button">
+                        <ShieldIcon className="app-icon" />
+                        <span>{loading ? 'Connexion...' : 'Accéder au dashboard'}</span>
                     </button>
                 </form>
-                <p style={{ textAlign: 'center', marginTop: '20px', color: '#999', fontSize: '12px' }}>
-                    Admin: admin / admin123
-                </p>
             </div>
         </div>
     );

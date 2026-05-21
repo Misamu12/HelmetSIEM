@@ -38,3 +38,19 @@ monitoring-supervision/
 │   ├── agent.py
 │   └── requirements.txt
 └── docker-compose.yml
+
+
+
+$sudo /opt/lampp/lampp start
+
+CREATE DATABASE HelmetSIEM;
+CREATE USER 'helmetsiem'@'localhost' IDENTIFIED BY 'helmetsiem123';
+GRANT ALL PRIVILEGES ON HelmetSIEM.* TO 'helmetsiem'@'localhost';
+FLUSH PRIVILEGES;
+
+# Modifier .env pour utiliser MySQL système
+DB_HOST=localhost
+DB_USER=helmetsiem
+DB_PASSWORD=helmetsiem123
+
+pip install -r requirements.txt

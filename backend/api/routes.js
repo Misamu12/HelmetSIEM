@@ -1,9 +1,8 @@
 const express = require('express');
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 const db = require('../database/db');
 const { authenticateToken, isAdmin } = require('../middleware/auth');
 const { getActiveAlerts } = require('../alerts/alertManager');
+const { hashPassword, verifyPassword, signToken } = require('../utils/auth');
 const router = express.Router();
 
 // ============ AUTHENTIFICATION ============
@@ -18,13 +17,13 @@ router.post('/auth/login', async (req, res) => {
         }
         
         const user = users[0];
-        const validPassword = await bcrypt.compare(password, user.password);
+        const validPassword = await verifyPassword(password, user.password);
         
         if (!validPassword) {
             return res.status(401).json({ error: 'Identifiants incorrects' });
         }
         
-        const token = jwt.sign(
+        const token = signToken(
             { id: user.id, username: user.username, role: user.role },
             process.env.JWT_SECRET,
             { expiresIn: process.env.JWT_EXPIRE }
@@ -43,7 +42,7 @@ router.post('/auth/register', authenticateToken, isAdmin, async (req, res) => {
     const { username, password, role } = req.body;
     
     try {
-        const hashedPassword = await bcrypt.hash(password, 10);
+        const hashedPassword = await hashPassword(password);
         const [result] = await db.execute(
             'INSERT INTO users (username, password, role) VALUES (?, ?, ?)',
             [username, hashedPassword, role || 'user']

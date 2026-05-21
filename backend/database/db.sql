@@ -1,8 +1,5 @@
-CREATE DATABASE monitoring;
-USE monitoring;
-
 -- Utilisateurs pour l'authentification
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
@@ -11,11 +8,14 @@ CREATE TABLE users (
 );
 
 -- Insertion admin par défaut (mot de passe: admin123)
-INSERT INTO users (username, password, role) 
-VALUES ('admin', '$2b$10$YourHashedPasswordHere', 'admin');
+INSERT INTO users (username, password, role)
+SELECT 'admin', 'scrypt$4da06a14be04d9a24dc7bb106c53d9c9$053583945a8b62a43544391ffcfb60d08faa28233943b66a505bd39dedb9d538bcaa618ad6193184f355d78b5082c12f6ef766ae5424f37c1d675db4c3f42571', 'admin'
+WHERE NOT EXISTS (
+    SELECT 1 FROM users WHERE username = 'admin'
+);
 
 -- Machines à superviser
-CREATE TABLE machines (
+CREATE TABLE IF NOT EXISTS machines (
     id INT AUTO_INCREMENT PRIMARY KEY,
     hostname VARCHAR(100) NOT NULL,
     ip VARCHAR(45) NOT NULL,
@@ -28,8 +28,14 @@ CREATE TABLE machines (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+INSERT INTO machines (id, hostname, ip, os, use_agent, status)
+SELECT 1, 'agent-local', 'agent-python', 'Docker Agent', TRUE, 'up'
+WHERE NOT EXISTS (
+    SELECT 1 FROM machines WHERE id = 1
+);
+
 -- Métriques système
-CREATE TABLE metrics (
+CREATE TABLE IF NOT EXISTS metrics (
     id INT AUTO_INCREMENT PRIMARY KEY,
     machine_id INT,
     cpu_usage FLOAT,
@@ -45,7 +51,7 @@ CREATE TABLE metrics (
 );
 
 -- Alertes
-CREATE TABLE alerts (
+CREATE TABLE IF NOT EXISTS alerts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     machine_id INT,
     type VARCHAR(50),
@@ -58,7 +64,7 @@ CREATE TABLE alerts (
 );
 
 -- Logs des vérifications
-CREATE TABLE check_logs (
+CREATE TABLE IF NOT EXISTS check_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     machine_id INT,
     check_type VARCHAR(50),

@@ -1,0 +1,7 @@
+.git
+.gitignore
+**/node_modules
+**/dist
+**/.pytest_cache
+frontend/.vite
+backend/.env

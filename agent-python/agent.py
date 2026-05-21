@@ -6,15 +6,15 @@ import requests
 import schedule
 import time
 import socket
-import json
 import logging
+import os
 from datetime import datetime
 
 # Configuration
 CONFIG = {
-    "server_url": "http://localhost:5000/api/agent/metrics",
-    "machine_id": 1,  # À modifier selon la machine dans la BDD
-    "interval_seconds": 30
+    "server_url": os.getenv("SERVER_URL", "http://localhost:5000/api/agent/metrics"),
+    "machine_id": int(os.getenv("MACHINE_ID", "1")),
+    "interval_seconds": int(os.getenv("INTERVAL_SECONDS", "30"))
 }
 
 # Logging

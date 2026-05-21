@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios, { isAxiosError } from 'axios';
 import toast from 'react-hot-toast';
+import { PlusIcon, ServerIcon, ShieldIcon } from './Icons';
 import type { AxiosInstance } from 'axios';
 import type { AddMachineProps, MachineFormData } from '../types';
 
@@ -20,10 +21,10 @@ const AddMachine: React.FC<AddMachineProps> = ({ token, onMachineAdded }) => {
         headers: { Authorization: `Bearer ${token}` }
     });
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
-        e.preventDefault();
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
+        event.preventDefault();
         setLoading(true);
-        
+
         try {
             await api.post('/machines', formData);
             toast.success('Machine ajoutée avec succès');
@@ -47,108 +48,65 @@ const AddMachine: React.FC<AddMachineProps> = ({ token, onMachineAdded }) => {
     };
 
     return (
-        <div>
-            <h3>➕ Ajouter une nouvelle machine</h3>
-            <form onSubmit={handleSubmit} style={{ maxWidth: '600px' }}>
-                <div style={{ marginBottom: '15px' }}>
-                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-                        Hostname <span style={{ color: 'red' }}>*</span>
-                    </label>
-                    <input
-                        type="text"
-                        value={formData.hostname}
-                        onChange={(e) => setFormData({...formData, hostname: e.target.value})}
-                        style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '5px' }}
-                        placeholder="ex: serveur-web-01"
-                        required
-                    />
+        <section className="panel">
+            <div className="panel-header">
+                <div>
+                    <p className="app-eyebrow">Asset Enrollment</p>
+                    <h3 className="panel__title">Ajouter une machine</h3>
                 </div>
-                
-                <div style={{ marginBottom: '15px' }}>
-                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-                        Adresse IP <span style={{ color: 'red' }}>*</span>
-                    </label>
-                    <input
-                        type="text"
-                        value={formData.ip}
-                        onChange={(e) => setFormData({...formData, ip: e.target.value})}
-                        style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '5px' }}
-                        placeholder="192.168.1.100"
-                        required
-                    />
-                </div>
-                
-                <div style={{ marginBottom: '15px' }}>
-                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-                        Système d'exploitation
-                    </label>
-                    <input
-                        type="text"
-                        value={formData.os}
-                        onChange={(e) => setFormData({...formData, os: e.target.value})}
-                        style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '5px' }}
-                        placeholder="Ubuntu 22.04, Debian 12, etc."
-                    />
-                </div>
-                
-                <div style={{ marginBottom: '15px' }}>
-                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-                        Utilisateur SSH
-                    </label>
-                    <input
-                        type="text"
-                        value={formData.ssh_username}
-                        onChange={(e) => setFormData({...formData, ssh_username: e.target.value})}
-                        style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '5px' }}
-                        placeholder="root ou utilisateur sudo"
-                    />
-                </div>
-                
-                <div style={{ marginBottom: '15px' }}>
-                    <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-                        Mot de passe SSH
-                    </label>
-                    <input
-                        type="password"
-                        value={formData.ssh_password}
-                        onChange={(e) => setFormData({...formData, ssh_password: e.target.value})}
-                        style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '5px' }}
-                        placeholder="Mot de passe SSH"
-                    />
-                </div>
-                
-                <div style={{ marginBottom: '20px' }}>
-                    <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
-                        <input
-                            type="checkbox"
-                            checked={formData.use_agent}
-                            onChange={(e) => setFormData({...formData, use_agent: e.target.checked})}
-                            style={{ marginRight: '10px', cursor: 'pointer' }}
-                        />
-                        <span>Utiliser un agent Python (recommandé pour les machines sans SSH)</span>
+                <span className="status-chip"><PlusIcon className="app-icon" />Nouvel actif</span>
+            </div>
+
+            <form onSubmit={handleSubmit} className="form-grid">
+                <label className="form-field">
+                    <span>Hostname</span>
+                    <input type="text" value={formData.hostname} onChange={(event) => setFormData({ ...formData, hostname: event.target.value })} placeholder="srv-web-01" required />
+                </label>
+
+                <label className="form-field">
+                    <span>Adresse IP</span>
+                    <input type="text" value={formData.ip} onChange={(event) => setFormData({ ...formData, ip: event.target.value })} placeholder="192.168.1.100" required />
+                </label>
+
+                <label className="form-field">
+                    <span>Système d'exploitation</span>
+                    <input type="text" value={formData.os} onChange={(event) => setFormData({ ...formData, os: event.target.value })} placeholder="Ubuntu 22.04" />
+                </label>
+
+                <label className="form-field">
+                    <span>Utilisateur SSH</span>
+                    <input type="text" value={formData.ssh_username} onChange={(event) => setFormData({ ...formData, ssh_username: event.target.value })} placeholder="root ou operator" />
+                </label>
+
+                <label className="form-field">
+                    <span>Mot de passe SSH</span>
+                    <input type="password" value={formData.ssh_password} onChange={(event) => setFormData({ ...formData, ssh_password: event.target.value })} placeholder="Mot de passe SSH" />
+                </label>
+
+                <div className="panel form-sidecard">
+                    <div className="sidebar-user">
+                        <div className="sidebar-user__avatar">
+                            <ShieldIcon className="app-icon" />
+                        </div>
+                        <div>
+                            <strong>Mode agent</strong>
+                            <p>Recommandé pour les environnements sans accès SSH direct.</p>
+                        </div>
+                    </div>
+                    <label className="toggle-row">
+                        <input type="checkbox" checked={formData.use_agent} onChange={(event) => setFormData({ ...formData, use_agent: event.target.checked })} />
+                        <span>Utiliser l'agent Python</span>
                     </label>
                 </div>
-                
-                <button
-                    type="submit"
-                    disabled={loading}
-                    style={{
-                        background: '#2ecc71',
-                        color: 'white',
-                        padding: '12px 24px',
-                        border: 'none',
-                        borderRadius: '5px',
-                        cursor: 'pointer',
-                        width: '100%',
-                        fontSize: '16px',
-                        fontWeight: 'bold',
-                        opacity: loading ? 0.7 : 1
-                    }}
-                >
-                    {loading ? 'Ajout en cours...' : 'Ajouter la machine'}
-                </button>
+
+                <div className="form-actions">
+                    <button type="submit" disabled={loading} className="primary-button">
+                        <ServerIcon className="app-icon" />
+                        <span>{loading ? 'Ajout en cours...' : 'Ajouter la machine'}</span>
+                    </button>
+                </div>
             </form>
-        </div>
+        </section>
     );
 };
 
