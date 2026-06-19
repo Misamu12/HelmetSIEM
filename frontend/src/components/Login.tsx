@@ -3,6 +3,7 @@ import axios, { isAxiosError } from 'axios';
 import toast from 'react-hot-toast';
 import { ActivityIcon, ShieldIcon } from './Icons';
 import type { LoginProps, LoginResponse } from '../types';
+import { API_URL } from '../config';
 
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
     const [username, setUsername] = useState<string>('');
@@ -14,7 +15,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         setLoading(true);
 
         try {
-            const response = await axios.post<LoginResponse>('http://localhost:5000/api/auth/login', {
+            const response = await axios.post<LoginResponse>(`${API_URL}/auth/login`, {
                 username,
                 password
             });

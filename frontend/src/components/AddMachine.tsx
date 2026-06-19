@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { PlusIcon, ServerIcon, ShieldIcon } from './Icons';
 import type { AxiosInstance } from 'axios';
 import type { AddMachineProps, MachineFormData } from '../types';
+import { API_URL } from '../config';
 
 const AddMachine: React.FC<AddMachineProps> = ({ token, onMachineAdded }) => {
     const [formData, setFormData] = useState<MachineFormData>({
@@ -17,7 +18,7 @@ const AddMachine: React.FC<AddMachineProps> = ({ token, onMachineAdded }) => {
     const [loading, setLoading] = useState<boolean>(false);
 
     const api: AxiosInstance = axios.create({
-        baseURL: 'http://localhost:5000/api',
+        baseURL: API_URL,
         headers: { Authorization: `Bearer ${token}` }
     });
 
