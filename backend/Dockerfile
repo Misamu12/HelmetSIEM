@@ -1,12 +1,12 @@
 FROM node:22-alpine
 
-WORKDIR /
+WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+RUN npm install --omit=dev
 
 COPY . .
 
 EXPOSE 5000
 
-CMD ["npm", "start" , "--", "--host", "--port", "5000"]
+CMD ["npm", "start"]

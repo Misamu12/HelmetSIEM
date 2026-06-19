@@ -8,6 +8,7 @@ import AlertsList from '../components/AlertsList';
 import { ActivityIcon, AlertIcon, CpuIcon, MemoryIcon, PlusIcon, ServerIcon } from './Icons';
 import type { AxiosInstance } from 'axios';
 import type { Machine, Metrics, DashboardProps, WebSocketMetrics } from '../types';
+import { API_BASE_URL, API_URL } from '../config';
 
 type TabType = 'machines' | 'alerts' | 'add' | 'charts';
 
@@ -18,7 +19,7 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
     const [activeTab, setActiveTab] = useState<TabType>('machines');
 
     const api: AxiosInstance = useMemo(() => axios.create({
-        baseURL: 'http://localhost:5000/api',
+        baseURL: API_URL,
         headers: { Authorization: `Bearer ${token}` }
     }), [token]);
 
@@ -48,7 +49,7 @@ const Dashboard: React.FC<DashboardProps> = ({ token }) => {
             void loadMachines();
         }, 0);
 
-        const newSocket: Socket = io('http://localhost:5000');
+        const newSocket: Socket = io(API_BASE_URL);
         newSocket.on('new_metrics', (data: WebSocketMetrics) => {
             if (selectedMachine && data.machine_id === selectedMachine.id) {
                 void loadMetrics(selectedMachine.id);

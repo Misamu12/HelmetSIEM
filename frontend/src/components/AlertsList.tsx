@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { AlertIcon, CheckIcon, SearchIcon } from './Icons';
 import type { AxiosInstance } from 'axios';
 import type { Alert, AlertsListProps } from '../types';
+import { API_URL } from '../config';
 
 type FilterType = 'all' | 'critical' | 'warning' | 'info';
 
@@ -13,7 +14,7 @@ const AlertsList: React.FC<AlertsListProps> = ({ token }) => {
     const [loading, setLoading] = useState<boolean>(true);
 
     const api: AxiosInstance = useMemo(() => axios.create({
-        baseURL: 'http://localhost:5000/api',
+        baseURL: API_URL,
         headers: { Authorization: `Bearer ${token}` }
     }), [token]);
 

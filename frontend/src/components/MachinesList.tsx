@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { ClockIcon, ServerIcon, TrashIcon } from './Icons';
 import type { AxiosInstance } from 'axios';
 import type { MachinesListProps } from '../types';
+import { API_URL } from '../config';
 
 const MachinesList: React.FC<MachinesListProps> = ({
     machines,
@@ -15,7 +16,7 @@ const MachinesList: React.FC<MachinesListProps> = ({
     const [deleting, setDeleting] = useState<number | null>(null);
 
     const api: AxiosInstance = axios.create({
-        baseURL: 'http://localhost:5000/api',
+        baseURL: API_URL,
         headers: { Authorization: `Bearer ${token}` }
     });
 
